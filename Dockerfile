@@ -31,7 +31,7 @@ FROM nginxinc/nginx-unprivileged:${NGINX_VERSION} AS runtime
 # Dirección del backend al que nginx reenvía /petclinic/api/
 ENV PETCLINIC_API_URL=http://petclinic-rest:9966
 
-COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /workspace/dist/browser/ /usr/share/nginx/html/
 
 EXPOSE 8080
