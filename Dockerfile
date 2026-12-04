@@ -10,10 +10,8 @@ WORKDIR /workspace
 ARG NPM_REGISTRY=https://registry.npmjs.org
 
 COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm \
-    npm config set registry "${NPM_REGISTRY}" \
+RUN npm config set registry "${NPM_REGISTRY}" \
  && npm ci --no-audit --no-fund
-
 # ---------- Etapa 1: tests y cobertura ----------
 FROM deps AS test
 RUN apk add --no-cache chromium \
