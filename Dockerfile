@@ -14,14 +14,8 @@ RUN npm config set registry "${NPM_REGISTRY}" \
  && npm ci --no-audit --no-fund
 # ---------- Etapa 1: tests y cobertura ----------
 FROM deps AS test
-RUN apk add --no-cache chromium \
- && printf '#!/bin/sh\nexec /usr/bin/chromium-browser --no-sandbox --disable-gpu --disable-dev-shm-usage "$@"\n' > /usr/local/bin/chrome-headless \
- && chmod +x /usr/local/bin/chrome-headless
-
-ENV CHROME_BIN=/usr/local/bin/chrome-headless
-
 COPY . .
-RUN npx ng test --watch=false --browsers=ChromeHeadless --code-coverage
+RUN npx ng test --watch=false --coverage --coverage-reporters=lcov
 
 # ---------- Etapa 2: compilación ----------
 FROM deps AS build
