@@ -1,0 +1,46 @@
+# Spring Petclinic Angular (frontend) + Spring Petclinic REST (backend)
+#
+# Espera que el repositorio del backend esté junto a este:
+#   ./spring-petclinic-angular
+#   ./spring-petclinic-rest
+# (o indica otra ruta con PETCLINIC_REST_PATH=/ruta/al/backend)
+#
+#   docker compose up --build
+#
+# Frontend:   http://localhost:8080/
+# API:        http://localhost:9966/petclinic/api/
+# Swagger UI: http://localhost:9966/petclinic/swagger-ui.html
+
+services:
+  petclinic-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: spring-petclinic-angular:latest
+    ports:
+      - "8080:8080"
+    environment:
+      PETCLINIC_API_URL: http://petclinic-rest:9966
+    depends_on:
+      petclinic-rest:
+        condition: service_healthy
+    restart: unless-stopped
+
+  petclinic-rest:
+    build:
+      context: ${PETCLINIC_REST_PATH:-../spring-petclinic-rest}
+      dockerfile: Dockerfile
+    image: spring-petclinic-rest:latest
+    ports:
+      - "9966:9966"
+    environment:
+      # Base de datos en memoria (H2). Para MySQL/PostgreSQL usa el docker-compose.yaml del backend.
+      SPRING_PROFILES_ACTIVE: h2,spring-data-jpa
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9966/petclinic/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
